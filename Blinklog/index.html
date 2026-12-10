@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>Logus — little moments, every day</title>
+<style>
+:root{--blue:#6597f5;--blue2:#4d86ee;--ink:#171717;--muted:#92929a;--paper:#fff;--soft:#efeff3;--pink:#f6a6c3;--yellow:#ffe68c;--line:#eeeef2}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--blue)}
+body{font:16px/1.35 ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);padding:8px 8px max(8px,env(safe-area-inset-bottom));}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+.app{max-width:520px;min-height:calc(100dvh - 16px);margin:auto;background:var(--paper);border-radius:38px;padding:12px 13px 88px;position:relative;overflow:hidden}
+.top{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.brand{font-size:32px;font-weight:1000;letter-spacing:-2.5px;color:#6695f2;text-shadow:1px 2px 0 #dbe7ff;transform:rotate(-3deg)}
+.top-actions{display:flex;gap:9px}.round{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 5px 18px #18294b0d;font-size:23px;display:grid;place-items:center}
+.streak{display:flex;justify-content:space-around;gap:8px;padding:13px 22px 10px;color:#ee9dbd;font-size:21px}
+.streak span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#fce5ed;font-size:15px}
+.datebar{text-align:center;padding:4px 0 16px}.datebar button{background:none;font-size:25px;border-bottom:2px solid #222;padding:0 8px 2px}
+.prompt{background:#eeedf1;border-radius:28px;min-height:176px;padding:25px 20px;display:flex;align-items:center;gap:17px;margin-bottom:12px}
+.mascot{font-size:49px;filter:drop-shadow(0 2px 0 #222)}
+.prompt h2{font-size:22px;margin-bottom:8px}.prompt p{color:#8c8c95;font-size:15px;font-weight:600;line-height:1.55}
+.section-head{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 10px}
+.section-head h2{font-size:20px}.small-actions{display:flex;gap:7px}
+.pill{background:#f2f2f5;border-radius:18px;padding:8px 12px;font-size:13px;font-weight:700}
+.feed{display:grid;gap:9px}
+.clip{height:210px;border-radius:27px;overflow:hidden;position:relative;background:#24242a;color:#fff;isolation:isolate}
+.clip video{width:100%;height:100%;object-fit:cover;display:block}
+.clip:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0008);pointer-events:none;z-index:0}
+.clip .tag{position:absolute;top:13px;left:15px;font-size:20px;font-weight:800;z-index:1}
+.clip .people{position:absolute;right:15px;top:15px;font-size:19px;z-index:1}
+.clip .time{position:absolute;right:15px;bottom:13px;font-weight:700;z-index:1}
+.clip .pause{position:absolute;left:15px;bottom:12px;font-size:22px;z-index:1}
+.empty{background:#f3f2f6;border-radius:24px;padding:30px 20px;text-align:center;color:#8b8b95}
+.fab{position:fixed;right:max(calc((100vw - 520px)/2 + 28px),28px);bottom:112px;width:62px;height:62px;border-radius:50%;background:#6597f5;color:white;font-size:40px;line-height:1;box-shadow:0 7px 18px #6597f555;z-index:5}
+.nav{position:fixed;z-index:6;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(84%,460px);height:66px;background:#fff;border-radius:40px;box-shadow:0 8px 28px #1d2b4a16;display:flex;align-items:center;justify-content:space-around}
+.nav button{width:31%;height:50px;border-radius:28px;background:transparent;color:#b7b7bd;font-size:26px}
+.nav button.active{background:#f0f0f3;color:#111}
+.screen{display:none}.screen.active{display:block}
+.camview{height:min(68dvh,740px);min-height:440px;border-radius:28px;background:#171717;overflow:hidden;position:relative;color:#fff}
+.camview video{width:100%;height:100%;object-fit:cover}.camview video.front{transform:scaleX(-1)}
+.cam-hint{position:absolute;top:25px;left:12px;right:12px;text-align:center;color:#fff;font-size:15px;text-shadow:0 1px 5px #000}
+.cam-time{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:48px;font-weight:800;text-shadow:0 2px 10px #000}
+.cam-badge{position:absolute;top:17px;left:17px;background:#0008;border-radius:18px;padding:8px 13px;font-weight:800}
+.cam-tools{position:absolute;bottom:20px;left:0;right:0;display:flex;align-items:center;justify-content:space-around}
+.cam-tools button{background:#0007;color:#fff;border-radius:50%;width:50px;height:50px;font-size:22px}
+.record-wrap{display:flex;justify-content:center;padding:18px}
+.record{width:76px;height:76px;border:6px solid #e8e8ed;border-radius:50%;background:#f26e85;box-shadow:inset 0 0 0 5px white}
+.record:active{transform:scale(.96)}
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mem-grid button{aspect-ratio:3/4;border-radius:15px;overflow:hidden;background:#eee;position:relative}
+.mem-grid video{width:100%;height:100%;object-fit:cover}
+.mem-grid span{position:absolute;bottom:5px;left:5px;color:#fff;background:#0008;border-radius:9px;padding:3px 7px;font-size:12px}
+dialog{border:0;border-radius:25px;padding:22px;background:#fff;color:#171717;width:min(92vw,400px);margin:auto}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:21px;margin-bottom:8px}dialog p{font-size:14px;color:#85858d;margin:8px 0 15px}
+dialog label{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+dialog input{font:inherit;border:1px solid #ddd;border-radius:12px;padding:7px}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.dialog-actions button{background:#f0f0f4;border-radius:16px;padding:9px 13px;font-size:14px}
+#player{width:100%;max-height:65vh;background:#000;border-radius:15px}
+.player-actions{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.player-actions button{background:#f0f0f4;border-radius:14px;padding:9px 12px}
+.player-actions .danger{background:#ffe5e8;color:#bd3448}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#20212a;color:white;border-radius:20px;padding:10px 16px;font-size:13px;z-index:10;display:none}
+[hidden]{display:none!important}
+@media(min-width:600px){body{padding-top:20px}.app{min-height:calc(100dvh - 40px)}}
+</style>
+</head>
+<body><main class="app">
+<header class="top"><div class="brand">Logus</div><div class="top-actions">
+<button class="round" id="dailyBtn" aria-label="Daily vlog">🌼</button>
+<button class="round" id="exportBtn" aria-label="Export reel">🎬</button>
+<button class="round" id="settingsBtn" aria-label="Settings">⚙</button>
+</div></header>
+<div class="streak" id="streak"><span>☺</span><span>☺</span><span>☺</span><span>☺</span><span>☺</span><span>☺</span><span>☺</span><span>☺</span></div>
+<section class="screen active" id="home">
+<div class="datebar"><button id="dateBtn">Today ▾</button></div>
+<div class="prompt" id="dailyPrompt"><div class="mascot">🦋</div><div><h2>+vlog</h2><p id="promptText">No video today yet<br>Record now → 📷</p></div></div>
+<div class="section-head"><h2>Your moments</h2><div class="small-actions"><button class="pill" id="playAll">▶ Play all</button></div></div>
+<div class="feed" id="feed"></div>
+</section>
+<section class="screen" id="camera">
+<div class="datebar"><button id="cameraDate">Capture a moment</button></div>
+<div class="camview"><video id="preview" autoplay muted playsinline></video><div class="cam-hint">Rotate for a better vlog experience</div><div class="cam-badge">2s</div><div class="cam-time" id="countdown">2:00</div><div class="cam-tools"><button id="flip" aria-label="Switch camera">⟳</button><span>🌼</span><button id="mute" aria-label="Mute hint">⌁</button></div></div>
+<div class="record-wrap"><button class="record" id="record" aria-label="Record a 2 second video"></button></div>
+<p style="text-align:center;color:#92929a;font-size:13px">Tap once to save a 2-second memory.</p>
+</section>
+<section class="screen" id="memories">
+<div class="datebar"><button>Memory timeline</button></div>
+<div class="section-head"><h2>All memories</h2><button class="pill" id="exportBtn2">Export reel</button></div>
+<div class="mem-grid" id="memoryGrid"></div>
+</section>
+<button class="fab" id="fab" aria-label="Record a clip">+</button>
+<nav class="nav" aria-label="Main navigation">
+<button class="active" data-screen="home" aria-label="Timeline">▣</button>
+<button data-screen="memories" aria-label="Memories">◎</button>
+<button data-screen="camera" aria-label="Camera">📷</button>
+</nav>
+</main>
+<div class="toast" id="toast"></div>
+<dialog id="settings"><h2>Settings ⚙</h2><p>Make a tiny memory part of your day.</p><label>Reminder starts <input type="time" id="startTime" value="08:00"></label><label>Reminder ends <input type="time" id="endTime" value="22:00"></label><div class="dialog-actions"><button id="enableReminder">Turn on reminders</button><button id="calendarReminder">Add to calendar</button><button id="disableReminder">Turn off</button><button id="closeSettings">Close</button></div><p id="reminderStatus"></p></dialog>
+<dialog id="viewer"><video id="player" controls playsinline loop></video><div class="player-actions"><span id="clipDate"></span><div><button id="saveClip">Save</button> <button class="danger" id="deleteClip">Delete</button> <button id="closeViewer">Close</button></div></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+let db,stream,facing='environment',busy=false,urls=[],current=null,queue=[],mutedHint=false;
+const openDB=()=>new Promise((ok,no)=>{let r=indexedDB.open('blinklog',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(mode,fn)=>new Promise((ok,no)=>{let t=db.transaction('c',mode),q=fn(t.objectStore('c'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)});
+const date=id=>new Date(id).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+const time=id=>new Date(id).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+const key=id=>{let d=new Date(id);return d.getFullYear()*400+d.getMonth()*32+d.getDate()};
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+function switchScreen(name){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));$('fab').hidden=name==='camera';if(name==='camera')startCamera()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchScreen(b.dataset.screen));
+$('fab').onclick=()=>switchScreen('camera');$('dailyBtn').onclick=()=>switchScreen('camera');
+async function startCamera(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:720},height:{ideal:960}},audio:true});$('preview').srcObject=stream;$('preview').classList.toggle('front',facing==='user')}catch(e){toast('Allow camera and microphone access to record.')}}
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCamera()};
+$('mute').onclick=()=>{$('camera').querySelector('.cam-hint').hidden=!$('camera').querySelector('.cam-hint').hidden};
+function mime(){return ['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||''}
+function record(){if(busy||!stream){toast('Camera is not ready yet.');return}busy=true;let parts=[],mt=mime(),r=new MediaRecorder(stream,mt?{mimeType:mt}:{});$('record').style.background='#d94b64';$('countdown').textContent='2';r.ondataavailable=e=>e.data.size&&parts.push(e.data);r.onstop=async()=>{try{await tx('readwrite',s=>s.put({id:Date.now(),blob:new Blob(parts,{type:r.mimeType||'video/webm'})}));toast('2-second memory saved 🌼');if(navigator.vibrate)navigator.vibrate(30);render()}finally{busy=false;$('record').style.background='#f26e85';$('countdown').textContent='2:00'}};r.start();let n=2;let tick=setInterval(()=>{$('countdown').textContent=--n>0?n:'✓';if(n<=0)clearInterval(tick)},1000);setTimeout(()=>r.state!=='inactive'&&r.stop(),2000)}
+$('record').onclick=record;
+function openClip(c,u){current=c;$('player').src=u;$('clipDate').textContent=date(c.id)+' · '+time(c.id);$('viewer').showModal();$('player').play().catch(()=>{})}
+$('closeViewer').onclick=()=>$('viewer').close();$('viewer').onclose=()=>{$('player').pause();$('player').src=''};
+$('deleteClip').onclick=async()=>{if(!current)return;await tx('readwrite',s=>s.delete(current.id));$('viewer').close();render();toast('Memory deleted')};
+$('saveClip').onclick=()=>{if(!current)return;let u=URL.createObjectURL(current.blob),a=document.createElement('a');a.href=u;a.download='logus-'+current.id+(current.blob.type.includes('mp4')?'.mp4':'.webm');a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)};
+async function render(){urls.forEach(URL.revokeObjectURL);urls=[];let all=(await tx('readonly',s=>s.getAll())).sort((a,b)=>b.id-a.id);queue=all.slice().reverse();let feed=$('feed'),grid=$('memoryGrid');feed.innerHTML='';grid.innerHTML='';
+let today=all.filter(c=>key(c.id)===key(Date.now()));$('promptText').innerHTML=today.length?today.length+' moment'+(today.length===1?'':'s')+' saved today<br>Keep the little moments going 🌼':'No video today yet<br>Record now → 📷';
+if(!all.length){feed.innerHTML='<div class="empty">Your timeline is waiting for its first little moment 🌼<br><br>Tap + to record your first 2-second vlog.</div>';grid.innerHTML='<div class="empty" style="grid-column:1/-1">Your memories will live here.</div>'}
+all.forEach(c=>{let u=URL.createObjectURL(c.blob);urls.push(u);let card=document.createElement('button');card.className='clip';card.innerHTML='<video muted playsinline preload="metadata"></video><span class="tag">vlog</span><span class="people">♧</span><span class="pause">Ⅱ</span><span class="time">'+time(c.id)+'</span>';card.querySelector('video').src=u+'#t=0.1';card.onclick=()=>openClip(c,u);feed.appendChild(card);
+let tile=document.createElement('button');tile.innerHTML='<video muted playsinline preload="metadata"></video><span>'+date(c.id)+'</span>';tile.querySelector('video').src=u+'#t=0.1';tile.onclick=()=>openClip(c,u);grid.appendChild(tile)});
+let days=new Set(all.map(c=>key(c.id))),d=new Date(),n=0;if(!days.has(key(d)))d.setDate(d.getDate()-1);while(days.has(key(d))){n++;d.setDate(d.getDate()-1)}$('streak').innerHTML=Array.from({length:8},(_,i)=>'<span>'+(i<n?'☺':'·')+'</span>').join('');
+}
+$('dateBtn').onclick=()=>toast('Showing today and your recent moments');$('cameraDate').onclick=()=>toast(new Date().toLocaleDateString());
+$('playAll').onclick=()=>{if(!queue.length){toast('No clips to play yet.');return}let i=0;current=null;$('viewer').showModal();$('player').loop=false;$('deleteClip').hidden=$('saveClip').hidden=true;let next=()=>{if(i>=queue.length){$('viewer').close();$('player').loop=true;$('deleteClip').hidden=$('saveClip').hidden=false;return}let c=queue[i++],u=URL.createObjectURL(c.blob);urls.push(u);$('player').src=u;$('clipDate').textContent=date(c.id)+' · '+i+'/'+queue.length;$('player').play();$('player').onended=next};next()};
+async function exportReel(){if(busy||!queue.length){toast('Record a few clips first.');return}busy=true;toast('Preparing your mini-vlog…');let ac,lock,rec;try{let W=540,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;let g=cv.getContext('2d'),v=document.createElement('video');v.playsInline=true;ac=new(window.AudioContext||window.webkitAudioContext)();await ac.resume();let dest=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dest);let out=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>out.addTrack(t));try{lock=await navigator.wakeLock.request('screen')}catch(e){}let mt=mime(),chunks=[];rec=new MediaRecorder(out,mt?{mimeType:mt}:{});rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);let done=new Promise(ok=>rec.onstop=ok);rec.start(1000);for(let c of queue){let u=URL.createObjectURL(c.blob);v.src=u;await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no});await v.play();await new Promise(ok=>{v.onended=ok;let draw=()=>{let w=v.videoWidth||W,h=v.videoHeight||H,k=Math.max(W/w,H/h);g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(v,(W-w*k)/2,(H-h*k)/2,w*k,h*k);g.font='bold 24px system-ui';g.fillStyle='#fff';g.fillText(date(c.id),20,H-25);if(!v.ended)requestAnimationFrame(draw)};draw()});URL.revokeObjectURL(u)}await new Promise(r=>setTimeout(r,300));rec.stop();await done;let blob=new Blob(chunks,{type:rec.mimeType||'video/webm'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='logus-mini-vlog.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Your mini-vlog is ready!')}catch(e){toast('Export failed. Keep the app open and try again.')}finally{try{ac&&ac.close()}catch(e){}try{lock&&lock.release()}catch(e){}busy=false}}
+$('exportBtn').onclick=exportReel;$('exportBtn2').onclick=exportReel;
+const SC='blinklog-settings',SK='./settings.json';
+async function getSettings(){try{let r=await(await caches.open(SC)).match(SK);return r?await r.json():{}}catch(e){return{}}}
+async function putSettings(s){try{await(await caches.open(SC)).put(SK,new Response(JSON.stringify(s),{headers:{'Content-Type':'application/json'}}))}catch(e){}}
+$('settingsBtn').onclick=async()=>{let s=await getSettings();if(s.time)$('startTime').value=s.time;if(s.until)$('endTime').value=s.until;$('reminderStatus').textContent=s.on?'Reminders are on. Android may delay background notifications.':'Reminders are currently off.';$('settings').showModal()};
+$('closeSettings').onclick=()=>$('settings').close();
+$('enableReminder').onclick=async()=>{if(!('Notification'in window)){toast('Notifications are not supported here.');return}let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();if(p!=='granted'){toast('Please allow notifications in browser settings.');return}let time=$('startTime').value||'08:00',until=$('endTime').value||'22:00';await putSettings({on:true,time,until,last:0});try{let reg=await navigator.serviceWorker.ready;if('periodicSync'in reg)await reg.periodicSync.register('daily-reminder',{minInterval:3600000})}catch(e){}$('reminderStatus').textContent='On: hourly reminder between '+time+' and '+until+'. Browser background checks may be delayed.'};
+$('disableReminder').onclick=async()=>{await putSettings({on:false,time:$('startTime').value,until:$('endTime').value,last:0});try{let reg=await navigator.serviceWorker.ready;if('periodicSync'in reg)await reg.periodicSync.unregister('daily-reminder')}catch(e){}$('reminderStatus').textContent='Reminders are off.'};
+$('calendarReminder').onclick=()=>{let t=$('startTime').value||'08:00',u=$('endTime').value||'22:00',[h,m]=t.split(':').map(Number),[uh]=u.split(':').map(Number),d=new Date(),p=n=>String(n).padStart(2,'0'),dt=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(h)+p(m)+'00',hrs=[];for(let x=h;x<=uh;x++)hrs.push(x);let ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Logus//EN','BEGIN:VEVENT','UID:logus-reminder@local','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+dt,'DURATION:PT5M','RRULE:FREQ=DAILY;BYHOUR='+hrs.join(',')+';BYMINUTE='+m,'SUMMARY:Record a Logus memory','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Capture a 2-second vlog','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),a=document.createElement('a'),u2=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.href=u2;a.download='logus-reminder.ics';a.click();URL.revokeObjectURL(u2);$('reminderStatus').textContent='Open the downloaded calendar file to add reminders.'};
+(async()=>{try{db=await openDB();await render();startCamera()}catch(e){toast('Storage unavailable. Try opening in Chrome.')}if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script></body></html>
